@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Check-In</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9f43, #ff6b6b);
+      color: #fff;
+      text-align: center;
+      padding: 50px;
+    }
+    select, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    button {
+      background-color: #fff;
+      color: #ff6b6b;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #ffe8e8;
+    }
+    .box {
+      background: rgba(255,255,255,0.15);
+      padding: 30px;
+      border-radius: 20px;
+      display: inline-block;
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Employee Check-In</h1>
+    <p>Select your name to sign in:</p>
+
+    <select id="employeeName">
+      <option value="">-- Choose your name --</option>
+      <option>John</option>
+      <option>Mary</option>
+      <option>Alex</option>
+      <option>Grace</option>
+    </select>
+    <br />
+    <button onclick="checkIn()">Check-In</button>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    async function checkIn() {
+      const name = document.getElementById("employeeName").value;
+      if (!name) {
+        alert("Please select your name!");
+        return;
+      }
+
+      const res = await fetch("/api/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+
+      const data = await res.json();
+      document.getElementById("message").innerText = data.message;
+    }
+  </script>
+</body>
+</html>

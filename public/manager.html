@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #222;
+      color: #fff;
+      padding: 30px;
+    }
+    h1 {
+      color: #00b894;
+      text-align: center;
+    }
+    section {
+      background: #333;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #555;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #00b894;
+    }
+    input[type="number"] {
+      width: 60px;
+    }
+    button {
+      padding: 8px 14px;
+      background: #00b894;
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #55efc4;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>Manager Dashboard</h1>
+
+  <section>
+    <h2>Employee Attendance</h2>
+    <table id="attendanceTable">
+      <tr><th>Name</th><th>Action</th><th>Time</th></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Inventory</h2>
+    <table id="inventoryTable">
+      <tr><th>Item</th><th>Stock</th><th>Update</th></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Sales</h2>
+    <table id="salesTable">
+      <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th>Time</th></tr>
+    </table>
+  </section>
+
+  <script>
+    async function loadData() {
+      // Attendance
+      const attendanceRes = await fetch("/api/attendance");
+      const attendance = await attendanceRes.json();
+      const atTable = document.getElementById("attendanceTable");
+      atTable.innerHTML = "<tr><th>Name</th><th>Action</th><th>Time</th></tr>";
+      attendance.forEach(a => {
+        const row = `<tr><td>${a.name}</td><td>${a.type}</td><td>${a.time}</td></tr>`;
+        atTable.innerHTML += row;
+      });
+
+      // Inventory
+      const invRes = await fetch("/api/inventory");
+      const inventory = await invRes.json();
+      const invTable = document.getElementById("inventoryTable");
+      invTable.innerHTML = "<tr><th>Item</th><th>Stock</th><th>Update</th></tr>";
+      inventory.forEach(i => {
+        invTable.innerHTML += `
+          <tr>
+            <td>${i.name}</td>
+            <td><input type="number" value="${i.stock}" id="stock-${i.id}"></td>
+            <td><button onclick="updateStock(${i.id})">Save</button></td>
+          </tr>`;
+      });
+
+      // Sales
+      const salesRes = await fetch("/api/sales");
+      const sales = await salesRes.json();
+      const sTable = document.getElementById("salesTable");
+      sTable.innerHTML = "<tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th>Time</th></tr>";
+      sales.forEach(s => {
+        sTable.innerHTML += `<tr><td>${s.item}</td><td>${s.quantity}</td><td>${s.price}</td><td>${s.total}</td><td>${s.time}</td></tr>`;
+      });
+    }
+
+    async function updateStock(id) {
+      const newStock = document.getElementById("stock-" + id).value;
+      await fetch("/api/inventory/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, stock: parseInt(newStock) })
+      });
+      alert("Stock updated!");
+      loadData();
+    }
+
+    loadData();
+    setInterval(loadData, 5000); // auto-refresh every 5 sec
+  </script>
+</body>
+</html>

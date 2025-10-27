@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Menu</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff8f0;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 {
+      color: #ff7f50;
+    }
+    .menu-item {
+      display: inline-block;
+      background: #ffe1b0;
+      border-radius: 15px;
+      margin: 10px;
+      padding: 15px;
+      width: 200px;
+    }
+    button {
+      background: #ff7f50;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #ff9e70;
+    }
+    #cart {
+      margin-top: 30px;
+      background: #fff0dc;
+      border-radius: 10px;
+      padding: 15px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to Delicious Restaurant</h1>
+  <h3>Table: <span id="tableNumber"></span></h3>
+
+  <div id="menu"></div>
+
+  <div id="cart">
+    <h3>Your Order</h3>
+    <ul id="cartItems"></ul>
+    <button onclick="placeOrder()">Pay Now 💳</button>
+  </div>
+
+  <p id="message"></p>
+
+  <script>
+  async function placeOrder() {
+    if (cart.length === 0) return alert("Your cart is empty!");
+    const table = new URLSearchParams(window.location.search).get("table") || "1";
+
+    // Prepare item list for server
+    const itemsForServer = cart.map(c => {
+      const i = menu.find(m => m.id === c.id);
+      return { name: i.name, quantity: c.quantity, price: i.price };
+    });
+
+    // Create Flutterwave payment
+    const resp = await fetch('/api/create-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ table, items: itemsForServer, name: "Guest", email: "guest@example.com" })
+    });
+
+    const data = await resp.json();
+    if (data.success && data.checkout_url) {
+      window.location.href = data.checkout_url; // redirect to Flutterwave hosted page
+    } else {
+      alert('Payment initialization failed. Try again.');
+      console.error(data);
+    }
+  }
+</script>
+
+  </script>
+</body>
+</html>

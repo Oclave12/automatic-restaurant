@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waiter Orders</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e272e;
+      color: white;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #fd9644;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #2f3640;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #444;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #fd9644;
+    }
+    button {
+      background: #fd9644;
+      border: none;
+      color: black;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ffb36b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Waiter Portal 🍹</h1>
+
+  <table id="ordersTable">
+    <tr><th>Table</th><th>Item</th><th>Qty</th><th>Time</th><th>Status</th><th>Action</th></tr>
+  </table>
+
+  <script>
+    async function loadOrders() {
+      const res = await fetch("/api/orders/waiter");
+      const orders = await res.json();
+
+      const table = document.getElementById("ordersTable");
+      table.innerHTML = "<tr><th>Table</th><th>Item</th><th>Qty</th><th>Time</th><th>Status</th><th>Action</th></tr>";
+
+      orders.forEach(o => {
+        table.innerHTML += `
+          <tr>
+            <td>${o.table}</td>
+            <td>${o.item}</td>
+            <td>${o.quantity}</td>
+            <td>${o.time}</td>
+            <td>${o.status}</td>
+            <td>
+              ${o.status !== "Done" ? `<button onclick="markDone('${o.item}')">Delivered</button>` : "✅ Served"}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function markDone(item) {
+      await fetch("/api/order/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item, status: "Done" })
+      });
+      loadOrders();
+    }
+
+    loadOrders();
+    setInterval(loadOrders, 5000);
+  </script>
+</body>
+</html>
